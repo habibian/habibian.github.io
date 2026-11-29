@@ -214,14 +214,14 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-// Publications: search, topic filters and pagination
+// Publications: topic and venue filters, and pagination
 const PUBLICATION_TOPICS = [
   ['effgen', 'Efficient generative models'],
-  ['effvlm', 'Efficient VLMs & VLAs'],
+  ['effvlm', 'Efficient VLMs'],
   ['effvideo', 'Efficient video architectures'],
-  ['gen', 'Video generation & control'],
+  ['planner', 'Planners: VLA, WAM'],
   ['driving', 'Driving & simulation'],
-  ['3d', '3D & view synthesis'],
+  ['3d', '3D reconstruction & generation'],
   ['compression', 'Video compression'],
   ['understanding', 'Video understanding']
 ];
@@ -246,12 +246,10 @@ function initializePublicationsPagination() {
   let matching = cards;
   let activeTopic = '';
   let activeVenue = '';
-  let query = '';
 
-  const normalize = (text) => text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const searchText = new Map(cards.map((card) => [card, normalize(card.textContent.replace(/\s+/g, ' '))]));
-
-  // Venue of each card, with workshops grouped under their main venue (CVPRW -> CVPR)
+  // Venue chips: top venues first (workshops grouped with them, CVPRW -> CVPR),
+  // every other venue under "Others", then arXiv and Upcoming
+  const topVenues = ['CVPR', 'ICCV', 'ICLR', 'NeurIPS', 'ECCV', 'ICML'];
   const venueOf = (card) => {
     const badge = card.querySelector('.venue');
     if (!badge) return '';
@@ -259,19 +257,16 @@ function initializePublicationsPagination() {
     if (badge.classList.contains('venue-upcoming')) return 'Upcoming';
     const strong = badge.querySelector('strong');
     const name = strong ? strong.textContent.trim() : badge.textContent.trim().replace(/\s*\d{4}$/, '');
-    return /^[A-Za-z]{3,}W$/.test(name) ? name.slice(0, -1) : name;
+    const main = /^[A-Za-z]{3,}W$/.test(name) ? name.slice(0, -1) : name;
+    return topVenues.includes(main) ? main : 'Others';
   };
   const venueCounts = {};
   cards.forEach((card) => {
     card.dataset.venue = venueOf(card);
     if (card.dataset.venue) venueCounts[card.dataset.venue] = (venueCounts[card.dataset.venue] || 0) + 1;
   });
-  // Venue chip order; venues not listed here follow, by paper count
-  const venueOrder = ['Upcoming', 'arXiv', 'CVPR', 'ICCV', 'ICLR', 'NeurIPS', 'ECCV', 'ICML', 'BMVC', 'WACV', 'T-PAMI', 'ACM MM', 'ICMR', 'CVIU'];
-  const rank = (v) => (venueOrder.includes(v) ? venueOrder.indexOf(v) : venueOrder.length);
-  const venues = Object.keys(venueCounts).sort((a, b) =>
-    (rank(a) - rank(b)) || (venueCounts[b] - venueCounts[a]) || a.localeCompare(b)
-  );
+  const venueOrder = [...topVenues, 'Others', 'arXiv', 'Upcoming'];
+  const venues = venueOrder.filter((v) => venueCounts[v]);
 
   const topicCounts = {};
   cards.forEach((card) => {
@@ -280,20 +275,16 @@ function initializePublicationsPagination() {
     });
   });
 
-  // Search box and topic chips
+  // Topic and venue filters
   const filters = document.createElement('div');
   filters.className = 'publication-filters';
   filters.innerHTML = `
-    <div class="publication-search">
-      <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
-      <input type="search" class="form-control" placeholder="Search title, author or venue" aria-label="Search publications">
-    </div>
     <div class="filter-group">
       <span class="filter-label">Topic</span>
       <div class="topic-chips" role="group" aria-label="Filter by topic">
-        <button type="button" class="topic-chip active" data-topic="" aria-pressed="true">All <span class="topic-count">${cards.length}</span></button>
+        <button type="button" class="topic-chip active" data-topic="" aria-pressed="true">All</button>
         ${PUBLICATION_TOPICS.filter(([key]) => topicCounts[key]).map(([key, label]) =>
-          `<button type="button" class="topic-chip" data-topic="${key}" aria-pressed="false">${label} <span class="topic-count">${topicCounts[key]}</span></button>`
+          `<button type="button" class="topic-chip" data-topic="${key}" aria-pressed="false">${label}</button>`
         ).join('')}
       </div>
     </div>
@@ -302,7 +293,7 @@ function initializePublicationsPagination() {
       <div class="topic-chips venue-chips" role="group" aria-label="Filter by venue">
         <button type="button" class="topic-chip active" data-venue="" aria-pressed="true">All</button>
         ${venues.map((v) =>
-          `<button type="button" class="topic-chip" data-venue="${v}" aria-pressed="false">${v} <span class="topic-count">${venueCounts[v]}</span></button>`
+          `<button type="button" class="topic-chip" data-venue="${v}" aria-pressed="false">${v}</button>`
         ).join('')}
       </div>
     </div>
@@ -329,14 +320,13 @@ function initializePublicationsPagination() {
 
   const emptyState = document.createElement('p');
   emptyState.className = 'publication-empty';
-  emptyState.textContent = 'No publications match your search.';
+  emptyState.textContent = 'No publications match these filters.';
   emptyState.hidden = true;
 
   row.parentNode.insertBefore(filters, row);
   row.parentNode.insertBefore(paginationContainer, row);
   row.parentNode.insertBefore(emptyState, row.nextSibling);
 
-  const input = filters.querySelector('input');
   const results = filters.querySelector('.publication-results');
   const dots = paginationContainer.querySelector('.pagination-dots');
   const totalPages = () => Math.max(1, Math.ceil(matching.length / cardsPerPage));
@@ -366,13 +356,10 @@ function initializePublicationsPagination() {
   }
 
   function applyFilters() {
-    const terms = normalize(query).split(/\s+/).filter(Boolean);
     matching = cards.filter((card) => {
       const topics = (card.dataset.topics || '').split(/\s+/);
       if (activeTopic && !topics.includes(activeTopic)) return false;
-      if (activeVenue && card.dataset.venue !== activeVenue) return false;
-      const text = searchText.get(card);
-      return terms.every((term) => text.includes(term));
+      return !activeVenue || card.dataset.venue === activeVenue;
     });
 
     const total = totalPages();
@@ -380,7 +367,7 @@ function initializePublicationsPagination() {
       `<button class="pagination-dot" data-page="${i + 1}" aria-label="Go to page ${i + 1}"></button>`
     ).join('');
 
-    const filtered = activeTopic || activeVenue || terms.length;
+    const filtered = activeTopic || activeVenue;
     results.textContent = filtered
       ? `${matching.length} of ${cards.length} publications`
       : '';
@@ -394,15 +381,6 @@ function initializePublicationsPagination() {
   dots.addEventListener('click', (e) => {
     const dot = e.target.closest('.pagination-dot');
     if (dot) showPage(parseInt(dot.dataset.page, 10), true);
-  });
-
-  let debounce;
-  input.addEventListener('input', () => {
-    clearTimeout(debounce);
-    debounce = setTimeout(() => {
-      query = input.value;
-      applyFilters();
-    }, 120);
   });
 
   const syncChips = (attr, value) => {
