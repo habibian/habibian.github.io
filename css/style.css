@@ -1318,3 +1318,109 @@ section#my-mentors h2 {
 .section > [id$="-content"] > .section-pager {
   top: -0.15rem;
 }
+
+/* ---------- Sections as soft panels ---------- */
+.section {
+  background: #fafbfc !important;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 1.25rem 1.5rem !important;
+  margin-bottom: 1.25rem !important;
+  scroll-margin-top: 76px;
+}
+
+.section-pager {
+  top: 1.1rem;
+  right: 1.5rem;
+}
+
+.section > [id$="-content"] > .section-pager {
+  top: -0.15rem;
+  right: 0;
+}
+
+section#intern-supervision .section-pager,
+section#tech-leadership .section-pager,
+section#management .section-pager,
+section#academic-supervision .section-pager,
+section#academic-collaborators .section-pager,
+section#my-mentors .section-pager {
+  top: 0.97rem;
+}
+
+/* ---------- Heading line grows with the page ---------- */
+.section.is-paged h2::after {
+  width: calc(var(--pager-progress, 1) * 100%);
+  min-width: 2.25rem;
+  transition: width 0.35s ease;
+}
+
+/* ---------- Bottom pager ---------- */
+.section-pager-bottom {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.section-pager-bottom[hidden] {
+  display: none;
+}
+
+.pager-link {
+  border: 0;
+  background: none;
+  padding: 0.2rem 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--primary-color);
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.pager-link i {
+  font-size: 0.72rem;
+}
+
+.pager-link:hover {
+  color: var(--secondary-color);
+}
+
+.pager-link:disabled {
+  color: #c3cad1;
+  cursor: default;
+}
+
+.pager-status {
+  min-width: 3rem;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--subtle-color);
+  font-variant-numeric: tabular-nums;
+}
+
+/* News rows end right above the bottom pager */
+#news .section-pager-bottom {
+  border-top: 0;
+  margin-top: 0.25rem;
+}
+
+@media (max-width: 768px) {
+  .section {
+    padding: 1rem 1rem !important;
+    border-radius: 12px;
+  }
+
+  .section-pager {
+    top: 0.85rem;
+    right: 1rem;
+  }
+
+  .section > [id$="-content"] > .section-pager {
+    top: -0.15rem;
+    right: 0;
+  }
+}

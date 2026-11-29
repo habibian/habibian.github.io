@@ -329,6 +329,7 @@ function initializePublicationsPagination() {
 
   row.parentNode.insertBefore(filters, row);
   row.parentNode.insertBefore(paginationContainer, row);
+  enhancePager(paginationContainer, row);
   row.parentNode.insertBefore(emptyState, row.nextSibling);
 
   const results = filters.querySelector('.publication-results');
@@ -474,6 +475,7 @@ function initializeNewsPagination() {
   
   // Insert pagination before the row (at the top)
   row.parentNode.insertBefore(paginationContainer, row);
+  enhancePager(paginationContainer, row);
   
   // Function to show a specific page
   function showPage(page) {
@@ -575,6 +577,7 @@ function initializeDemosPagination() {
   
   // Insert pagination before the row (at the top)
   row.parentNode.insertBefore(paginationContainer, row);
+  enhancePager(paginationContainer, row);
   
   // Function to show a specific page
   function showPage(page) {
@@ -675,6 +678,7 @@ function initializeTalksPagination() {
   
   // Insert pagination before the row (at the top)
   row.parentNode.insertBefore(paginationContainer, row);
+  enhancePager(paginationContainer, row);
   
   // Function to show a specific page
   function showPage(page) {
@@ -775,6 +779,7 @@ function initializeTeamSectionPagination(sectionId, prefix) {
   
   // Insert pagination before the row (at the top)
   row.parentNode.insertBefore(paginationContainer, row);
+  enhancePager(paginationContainer, row);
   
   // Function to show a specific page
   function showPage(page) {
@@ -920,3 +925,47 @@ function openLightbox(thumb) {
 document.querySelectorAll('[data-year]').forEach((el) => {
   el.textContent = new Date().getFullYear();
 });
+
+// Every pager also gets a copy below its list, and the accent line under the
+// heading grows with the current page (page 1 of 4 = a quarter of the width)
+function enhancePager(pager, row) {
+  const section = pager.closest('.section');
+  if (!section || pager.dataset.enhanced) return;
+  pager.dataset.enhanced = '1';
+
+  const [topPrev, topNext] = pager.querySelectorAll('.pagination-btn');
+  const info = pager.querySelector('.pagination-info');
+  if (!topPrev || !topNext || !info) return;
+
+  const bottom = document.createElement('div');
+  bottom.className = 'section-pager-bottom';
+  bottom.innerHTML = `
+    <button type="button" class="pager-link" data-dir="prev"><i class="fas fa-chevron-left" aria-hidden="true"></i> Previous</button>
+    <span class="pager-status"></span>
+    <button type="button" class="pager-link" data-dir="next">Next <i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+  `;
+  row.parentNode.insertBefore(bottom, row.nextSibling);
+
+  const bottomPrev = bottom.querySelector('[data-dir="prev"]');
+  const bottomNext = bottom.querySelector('[data-dir="next"]');
+  const status = bottom.querySelector('.pager-status');
+  bottomPrev.addEventListener('click', () => topPrev.click());
+  bottomNext.addEventListener('click', () => topNext.click());
+
+  section.classList.add('is-paged');
+
+  const sync = () => {
+    const m = info.textContent.match(/(\d+)\s*of\s*(\d+)/);
+    const page = m ? parseInt(m[1], 10) : 1;
+    const total = m ? parseInt(m[2], 10) : 1;
+    const single = pager.hidden || total <= 1;
+    section.style.setProperty('--pager-progress', single ? 1 : page / total);
+    bottom.hidden = single;
+    status.textContent = `${page} / ${total}`;
+    bottomPrev.disabled = topPrev.disabled;
+    bottomNext.disabled = topNext.disabled;
+  };
+
+  new MutationObserver(sync).observe(pager, { subtree: true, childList: true, characterData: true, attributes: true });
+  sync();
+}
