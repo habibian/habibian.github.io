@@ -855,54 +855,93 @@ body.lightbox-open {
   margin-left: 0;
 }
 
-/* Slim pager for news, on the same line as the heading */
-#news,
-#news-content {
+/* Slim pager on the same line as the section heading (all sections) */
+.section,
+.section > [id$="-content"] {
   position: relative;
 }
 
-#news .news-pagination {
+.section-pager {
   position: absolute;
-  top: 0.6rem;
-  right: 0;
-  margin: 0;
+  top: 1.6rem;
+  right: 0.5rem;
+  margin: 0 !important;
+  z-index: 1;
 }
 
-#news .news-pagination .pagination-controls {
+.section-pager .pagination-controls {
   justify-content: flex-end !important;
+  flex-wrap: nowrap;
   gap: 0.5rem !important;
-  margin-bottom: 0.25rem !important;
+  margin-bottom: 0 !important;
 }
 
-#news .news-pagination .pagination-btn {
+.section-pager .pagination-btn {
   min-width: 0;
   padding: 0.1rem 0.5rem;
   font-size: 0.78rem;
 }
 
-#news .news-pagination .pagination-info {
+.section-pager .pagination-info {
   min-width: 0;
   font-size: 0.78rem;
   font-weight: 400;
   color: #9aa5b1;
+  white-space: nowrap;
 }
 
-#news .news-pagination .pagination-dots {
+.section-pager .pagination-dots {
+  display: none !important;
+}
+
+/* Inside a loaded section on the homepage the pager aligns with that heading */
+.section > [id$="-content"] > .section-pager {
+  right: 0;
+  top: 0.6rem;
+}
+
+/* Team page sections have smaller headings */
+section#intern-supervision .section-pager,
+section#tech-leadership .section-pager,
+section#management .section-pager,
+section#academic-supervision .section-pager,
+section#academic-collaborators .section-pager,
+section#my-mentors .section-pager {
+  top: 1.15rem;
+}
+
+/* Hidden pagers (filtered lists that fit on one page) take no space */
+.section-pager[hidden] {
   display: none !important;
 }
 
 @media (max-width: 575.98px) {
+  /* Smaller headings on phones: move the pager up to match */
+  .section-pager {
+    top: 1.3rem;
+  }
+
+  .section > [id$="-content"] > .section-pager {
+    top: 0.3rem;
+  }
+
+  /* Keep the heading text clear of the arrows */
+  .section:has(.section-pager:not([hidden])) h2 {
+    padding-right: 4.75rem;
+    font-size: 1.35rem;
+  }
+
   /* Arrows only, so the pager fits next to the heading */
-  #news .news-pagination .pagination-btn {
+  .section-pager .pagination-btn {
     font-size: 0;
     padding: 0.15rem 0.55rem;
   }
 
-  #news .news-pagination .pagination-btn i {
+  .section-pager .pagination-btn i {
     font-size: 0.8rem;
   }
 
-  #news .news-pagination .pagination-info {
+  .section-pager .pagination-info {
     display: none;
   }
 

@@ -303,6 +303,7 @@ function initializePublicationsPagination() {
   // Pagination controls
   const paginationContainer = document.createElement('div');
   paginationContainer.className = 'publications-pagination';
+  paginationContainer.classList.add('section-pager');
   paginationContainer.innerHTML = `
     <div class="pagination-controls d-flex justify-content-center align-items-center gap-3 mb-4">
       <button class="btn btn-outline-primary pagination-btn" id="prev-btn" disabled>
@@ -355,12 +356,11 @@ function initializePublicationsPagination() {
     }
   }
 
+  const hasTopic = (card, topic) => !topic || (card.dataset.topics || '').split(/\s+/).includes(topic);
+  const hasVenue = (card, venue) => !venue || card.dataset.venue === venue;
+
   function applyFilters() {
-    matching = cards.filter((card) => {
-      const topics = (card.dataset.topics || '').split(/\s+/);
-      if (activeTopic && !topics.includes(activeTopic)) return false;
-      return !activeVenue || card.dataset.venue === activeVenue;
-    });
+    matching = cards.filter((card) => hasTopic(card, activeTopic) && hasVenue(card, activeVenue));
 
     const total = totalPages();
     dots.innerHTML = Array.from({ length: total }, (_, i) =>
@@ -393,16 +393,22 @@ function initializePublicationsPagination() {
 
   filters.querySelectorAll('.topic-chip[data-topic]').forEach((chip) => {
     chip.addEventListener('click', () => {
+      // One filter at a time: choosing a topic shows all venues
       activeTopic = chip.dataset.topic === activeTopic ? '' : chip.dataset.topic;
+      activeVenue = '';
       syncChips('topic', activeTopic);
+      syncChips('venue', activeVenue);
       applyFilters();
     });
   });
 
   filters.querySelectorAll('.topic-chip[data-venue]').forEach((chip) => {
     chip.addEventListener('click', () => {
+      // One filter at a time: choosing a venue shows all topics
       activeVenue = chip.dataset.venue === activeVenue ? '' : chip.dataset.venue;
+      activeTopic = '';
       syncChips('venue', activeVenue);
+      syncChips('topic', activeTopic);
       applyFilters();
     });
   });
@@ -443,6 +449,7 @@ function initializeNewsPagination() {
   // Create pagination controls
   const paginationContainer = document.createElement('div');
   paginationContainer.className = 'news-pagination';
+  paginationContainer.classList.add('section-pager');
   paginationContainer.innerHTML = `
     <div class="pagination-controls d-flex justify-content-center align-items-center gap-3 mb-4">
       <button class="btn btn-outline-primary pagination-btn" id="news-prev-btn" disabled>
@@ -543,6 +550,7 @@ function initializeDemosPagination() {
   // Create pagination controls
   const paginationContainer = document.createElement('div');
   paginationContainer.className = 'demos-pagination';
+  paginationContainer.classList.add('section-pager');
   paginationContainer.innerHTML = `
     <div class="pagination-controls d-flex justify-content-center align-items-center gap-3 mb-4">
       <button class="btn btn-outline-primary pagination-btn" id="demos-prev-btn" disabled>
@@ -642,6 +650,7 @@ function initializeTalksPagination() {
   // Create pagination controls
   const paginationContainer = document.createElement('div');
   paginationContainer.className = 'talks-pagination';
+  paginationContainer.classList.add('section-pager');
   paginationContainer.innerHTML = `
     <div class="pagination-controls d-flex justify-content-center align-items-center gap-3 mb-4">
       <button class="btn btn-outline-primary pagination-btn" id="talks-prev-btn" disabled>
@@ -741,6 +750,7 @@ function initializeTeamSectionPagination(sectionId, prefix) {
   // Create pagination controls
   const paginationContainer = document.createElement('div');
   paginationContainer.className = `${prefix}-pagination`;
+  paginationContainer.classList.add('section-pager');
   paginationContainer.innerHTML = `
     <div class="pagination-controls d-flex justify-content-center align-items-center gap-3 mb-4">
       <button class="btn btn-outline-primary pagination-btn" id="${prefix}-prev-btn" disabled>
