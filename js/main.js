@@ -217,11 +217,10 @@ document.addEventListener('DOMContentLoaded', () => {
 // Publications: topic and venue filters, and pagination
 const PUBLICATION_TOPICS = [
   ['effgen', 'Efficient generative models'],
-  ['effvlm', 'Efficient VLMs'],
-  ['effvideo', 'Efficient video architectures'],
-  ['planner', 'Planners: VLA, WAM'],
-  ['driving', 'Driving & simulation'],
+  ['driving', 'Simulation & Planning'],
   ['3d', '3D reconstruction & generation'],
+  ['effvideo', 'Efficient video architectures'],
+  ['effvlm', 'Efficient VLMs'],
   ['compression', 'Video compression'],
   ['understanding', 'Video understanding']
 ];
@@ -249,7 +248,7 @@ function initializePublicationsPagination() {
 
   // Venue chips: top venues first (workshops grouped with them, CVPRW -> CVPR),
   // every other venue under "Others", then arXiv and Upcoming
-  const topVenues = ['CVPR', 'ICCV', 'ICLR', 'NeurIPS', 'ECCV', 'ICML'];
+  const topVenues = ['CVPR', 'ICCV', 'ECCV', 'ICLR', 'NeurIPS', 'ICML'];
   const venueOf = (card) => {
     const badge = card.querySelector('.venue');
     if (!badge) return '';
@@ -265,7 +264,8 @@ function initializePublicationsPagination() {
     card.dataset.venue = venueOf(card);
     if (card.dataset.venue) venueCounts[card.dataset.venue] = (venueCounts[card.dataset.venue] || 0) + 1;
   });
-  const venueOrder = [...topVenues, 'Others', 'arXiv', 'Upcoming'];
+  // Other venues get no link of their own; they show under All
+  const venueOrder = ['Upcoming', 'arXiv', ...topVenues];
   const venues = venueOrder.filter((v) => venueCounts[v]);
 
   const topicCounts = {};
@@ -275,26 +275,29 @@ function initializePublicationsPagination() {
     });
   });
 
+  // Topics in the order listed in PUBLICATION_TOPICS
+  const topics = PUBLICATION_TOPICS.filter(([key]) => topicCounts[key]);
+
   // Topic and venue filters
   const filters = document.createElement('div');
   filters.className = 'publication-filters';
   filters.innerHTML = `
     <div class="filter-group">
-      <span class="filter-label">Topic</span>
-      <div class="topic-chips" role="group" aria-label="Filter by topic">
-        <button type="button" class="topic-chip active" data-topic="" aria-pressed="true">All</button>
-        ${PUBLICATION_TOPICS.filter(([key]) => topicCounts[key]).map(([key, label]) =>
-          `<button type="button" class="topic-chip" data-topic="${key}" aria-pressed="false">${label}</button>`
+      <span class="filter-label">Venue</span>
+      <div class="topic-chips venue-chips" role="group" aria-label="Filter by venue">
+        ${venues.map((v) =>
+          `<button type="button" class="topic-chip" data-venue="${v}" aria-pressed="false">${v}<span class="filter-count">${venueCounts[v]}</span></button>`
         ).join('')}
+        <button type="button" class="topic-chip active" data-venue="" aria-pressed="true">All<span class="filter-count">${cards.length}</span></button>
       </div>
     </div>
     <div class="filter-group">
-      <span class="filter-label">Venue</span>
-      <div class="topic-chips venue-chips" role="group" aria-label="Filter by venue">
-        <button type="button" class="topic-chip active" data-venue="" aria-pressed="true">All</button>
-        ${venues.map((v) =>
-          `<button type="button" class="topic-chip" data-venue="${v}" aria-pressed="false">${v}</button>`
+      <span class="filter-label">Topic</span>
+      <div class="topic-chips" role="group" aria-label="Filter by topic">
+        ${topics.map(([key, label]) =>
+          `<button type="button" class="topic-chip" data-topic="${key}" aria-pressed="false">${label}<span class="filter-count">${topicCounts[key]}</span></button>`
         ).join('')}
+        <button type="button" class="topic-chip active" data-topic="" aria-pressed="true">All<span class="filter-count">${cards.length}</span></button>
       </div>
     </div>
     <div class="publication-results" aria-live="polite"></div>
