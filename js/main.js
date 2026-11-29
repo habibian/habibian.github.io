@@ -915,3 +915,8 @@ function openLightbox(thumb) {
   closeBtn.addEventListener('click', close);
   overlay.addEventListener('click', (e) => { if (e.target === overlay || e.target === content) close(); });
 }
+
+// Footer year stays current
+document.querySelectorAll('[data-year]').forEach((el) => {
+  el.textContent = new Date().getFullYear();
+});

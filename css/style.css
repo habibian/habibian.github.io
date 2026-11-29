@@ -1,9 +1,12 @@
 :root {
-  --primary-color: #1976d2;
-  --secondary-color: #004ba0;
-  --text-color: #333;
+  --primary-color: #1a5fb4;
+  --secondary-color: #134a8e;
+  --text-color: #1f2328;
+  --muted-color: #59636e;
+  --subtle-color: #8b949e;
   --bg-color: #f6f8fa;
-  --border-color: #e0e0e0;
+  --border-color: #e5e8eb;
+  --primary-rgb: 26, 95, 180;
 }
 
 * {
@@ -920,7 +923,7 @@ section#management .section-pager,
 section#academic-supervision .section-pager,
 section#academic-collaborators .section-pager,
 section#my-mentors .section-pager {
-  top: 1.15rem;
+  top: 0.72rem;
 }
 
 /* Hidden pagers (filtered lists that fit on one page) take no space */
@@ -941,7 +944,6 @@ section#my-mentors .section-pager {
   /* Keep the heading text clear of the arrows */
   .section:has(.section-pager:not([hidden])) h2 {
     padding-right: 4.75rem;
-    font-size: 1.35rem;
   }
 
   /* Arrows only, so the pager fits next to the heading */
@@ -1048,4 +1050,271 @@ section#my-mentors .section-pager {
     width: 96px;
     height: 96px;
   }
+}
+
+
+/* =====================================================================
+   Design refresh: calmer type, colours and layout (kept simple)
+   ===================================================================== */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: #fff;
+  color: var(--text-color);
+  font-size: 15.5px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  padding-top: 62px;
+}
+
+::selection {
+  background: rgba(var(--primary-rgb), 0.15);
+}
+
+a {
+  color: var(--primary-color);
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  color: var(--secondary-color);
+}
+
+main.container-xl {
+  padding-top: 2.25rem !important;
+}
+
+/* Navbar: white, hairline border, quieter links */
+.navbar {
+  background: rgba(255, 255, 255, 0.92) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(10px);
+  backdrop-filter: saturate(180%) blur(10px);
+  box-shadow: none;
+  border-bottom: 1px solid var(--border-color);
+  padding: 0.6rem 0;
+}
+
+.navbar-brand {
+  font-size: 1.12rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--text-color);
+}
+
+.navbar-brand:hover {
+  color: var(--primary-color);
+}
+
+.nav-link {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--muted-color) !important;
+  margin: 0 0.2rem;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: var(--text-color) !important;
+}
+
+.nav-link.active {
+  font-weight: 600;
+}
+
+.navbar-toggler {
+  border-color: var(--border-color);
+  padding: 0.25rem 0.5rem;
+}
+
+.navbar-toggler:focus {
+  box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.15);
+}
+
+/* Sections: no grey boxes, separated by space and a hairline heading rule */
+.section {
+  background: transparent !important;
+  padding: 1rem 0 !important;
+  margin-bottom: 1.75rem !important;
+}
+
+.section h2 {
+  position: relative;
+  font-size: 1.45rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  color: var(--text-color);
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 0.6rem;
+  margin-bottom: 1rem !important;
+}
+
+.section h2::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 2.25rem;
+  height: 2px;
+  background: var(--primary-color);
+}
+
+section#intern-supervision h2,
+section#tech-leadership h2,
+section#management h2,
+section#academic-supervision h2,
+section#academic-collaborators h2,
+section#my-mentors h2 {
+  font-size: 1.2rem;
+  border-bottom-width: 1px;
+}
+
+/* Cards: white, hairline border, soft hover */
+.card {
+  background: #fff;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+  transform: none;
+  border-color: #d3d9df;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+
+.card .card-body {
+  padding: 0.85rem 1rem;
+}
+
+.card-title {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.38;
+  letter-spacing: -0.005em;
+  color: var(--text-color);
+}
+
+.card-text,
+.card .text-muted {
+  color: var(--muted-color) !important;
+}
+
+/* Link buttons (PDF, Project, Code, ...) */
+.btn-outline-primary {
+  --bs-btn-color: var(--primary-color);
+  --bs-btn-border-color: rgba(var(--primary-rgb), 0.35);
+  --bs-btn-hover-bg: var(--primary-color);
+  --bs-btn-hover-border-color: var(--primary-color);
+  --bs-btn-active-bg: var(--secondary-color);
+  --bs-btn-active-border-color: var(--secondary-color);
+  --bs-btn-disabled-color: var(--subtle-color);
+  --bs-btn-disabled-border-color: var(--border-color);
+}
+
+.card-text .btn,
+.publication-links .btn,
+.news-card .card-body .btn {
+  border-radius: 6px;
+  font-weight: 500;
+  font-size: 0.72rem;
+  padding: 0.16rem 0.5rem;
+}
+
+/* Venue badge shadow follows the new primary colour */
+.venue-major {
+  box-shadow: none;
+}
+
+/* Bio */
+#about .profile-name {
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--text-color);
+}
+
+#about .profile-title {
+  color: var(--muted-color);
+}
+
+#about .col-md-8 {
+  color: #2d333a;
+}
+
+#about .social-icons a {
+  background: #f1f3f5;
+  color: var(--muted-color);
+  transition: background 0.2s, color 0.2s;
+}
+
+#about .social-icons a:hover {
+  background: var(--primary-color);
+  color: #fff;
+  transform: none;
+}
+
+/* News list: a touch more refined */
+#news .news-card,
+#news .news-card:hover {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+#news .news-card .card-body {
+  padding: 0.5rem 0;
+}
+
+#news .news-date {
+  color: var(--subtle-color);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Filters and pager colours */
+.filter-label,
+.section-pager .pagination-info,
+.publication-results {
+  color: var(--subtle-color);
+}
+
+.topic-chip {
+  color: var(--muted-color);
+}
+
+.section-pager {
+  right: 0;
+}
+
+/* Footer: small and quiet */
+.site-footer {
+  background: transparent;
+  border-top: 1px solid var(--border-color);
+  margin-top: 2.5rem;
+  padding: 1.5rem 0;
+  color: var(--subtle-color);
+  font-size: 0.82rem;
+}
+
+@media (max-width: 768px) {
+  .section h2 {
+    font-size: 1.3rem;
+  }
+
+  main.container-xl {
+    padding-left: 1rem;
+    padding-right: 1rem;
+    padding-top: 1.5rem !important;
+  }
+}
+
+/* Pager alignment for the refreshed heading size */
+.section-pager {
+  top: 0.85rem;
+}
+
+.section > [id$="-content"] > .section-pager {
+  top: -0.15rem;
 }
