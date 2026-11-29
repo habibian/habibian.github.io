@@ -726,6 +726,28 @@ body.lightbox-open {
   gap: 0.4rem;
 }
 
+.filter-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-bottom: 0.5rem;
+}
+
+.filter-group .topic-chips {
+  flex: 1;
+  min-width: 0;
+}
+
+.filter-label {
+  flex: 0 0 3.5rem;
+  padding-top: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8a96a3;
+}
+
 .topic-chip {
   display: inline-flex;
   align-items: center;
@@ -781,6 +803,16 @@ body.lightbox-open {
 }
 
 @media (max-width: 575.98px) {
+  .filter-group {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .filter-label {
+    flex-basis: auto;
+    padding-top: 0;
+  }
+
   .topic-chips {
     flex-wrap: nowrap;
     overflow-x: auto;

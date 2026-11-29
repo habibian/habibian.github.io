@@ -245,10 +245,33 @@ function initializePublicationsPagination() {
   let currentPage = 1;
   let matching = cards;
   let activeTopic = '';
+  let activeVenue = '';
   let query = '';
 
   const normalize = (text) => text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const searchText = new Map(cards.map((card) => [card, normalize(card.textContent.replace(/\s+/g, ' '))]));
+
+  // Venue of each card, with workshops grouped under their main venue (CVPRW -> CVPR)
+  const venueOf = (card) => {
+    const badge = card.querySelector('.venue');
+    if (!badge) return '';
+    if (badge.classList.contains('venue-preprint')) return 'arXiv';
+    if (badge.classList.contains('venue-upcoming')) return 'Upcoming';
+    const strong = badge.querySelector('strong');
+    const name = strong ? strong.textContent.trim() : badge.textContent.trim().replace(/\s*\d{4}$/, '');
+    return /^[A-Za-z]{3,}W$/.test(name) ? name.slice(0, -1) : name;
+  };
+  const venueCounts = {};
+  cards.forEach((card) => {
+    card.dataset.venue = venueOf(card);
+    if (card.dataset.venue) venueCounts[card.dataset.venue] = (venueCounts[card.dataset.venue] || 0) + 1;
+  });
+  // Venue chip order; venues not listed here follow, by paper count
+  const venueOrder = ['Upcoming', 'arXiv', 'CVPR', 'ICCV', 'ICLR', 'NeurIPS', 'ECCV', 'ICML', 'BMVC', 'WACV', 'T-PAMI', 'ACM MM', 'ICMR', 'CVIU'];
+  const rank = (v) => (venueOrder.includes(v) ? venueOrder.indexOf(v) : venueOrder.length);
+  const venues = Object.keys(venueCounts).sort((a, b) =>
+    (rank(a) - rank(b)) || (venueCounts[b] - venueCounts[a]) || a.localeCompare(b)
+  );
 
   const topicCounts = {};
   cards.forEach((card) => {
@@ -265,11 +288,23 @@ function initializePublicationsPagination() {
       <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
       <input type="search" class="form-control" placeholder="Search title, author or venue" aria-label="Search publications">
     </div>
-    <div class="topic-chips" role="group" aria-label="Filter by topic">
-      <button type="button" class="topic-chip active" data-topic="" aria-pressed="true">All <span class="topic-count">${cards.length}</span></button>
-      ${PUBLICATION_TOPICS.filter(([key]) => topicCounts[key]).map(([key, label]) =>
-        `<button type="button" class="topic-chip" data-topic="${key}" aria-pressed="false">${label} <span class="topic-count">${topicCounts[key]}</span></button>`
-      ).join('')}
+    <div class="filter-group">
+      <span class="filter-label">Topic</span>
+      <div class="topic-chips" role="group" aria-label="Filter by topic">
+        <button type="button" class="topic-chip active" data-topic="" aria-pressed="true">All <span class="topic-count">${cards.length}</span></button>
+        ${PUBLICATION_TOPICS.filter(([key]) => topicCounts[key]).map(([key, label]) =>
+          `<button type="button" class="topic-chip" data-topic="${key}" aria-pressed="false">${label} <span class="topic-count">${topicCounts[key]}</span></button>`
+        ).join('')}
+      </div>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Venue</span>
+      <div class="topic-chips venue-chips" role="group" aria-label="Filter by venue">
+        <button type="button" class="topic-chip active" data-venue="" aria-pressed="true">All</button>
+        ${venues.map((v) =>
+          `<button type="button" class="topic-chip" data-venue="${v}" aria-pressed="false">${v} <span class="topic-count">${venueCounts[v]}</span></button>`
+        ).join('')}
+      </div>
     </div>
     <div class="publication-results" aria-live="polite"></div>
   `;
@@ -335,6 +370,7 @@ function initializePublicationsPagination() {
     matching = cards.filter((card) => {
       const topics = (card.dataset.topics || '').split(/\s+/);
       if (activeTopic && !topics.includes(activeTopic)) return false;
+      if (activeVenue && card.dataset.venue !== activeVenue) return false;
       const text = searchText.get(card);
       return terms.every((term) => text.includes(term));
     });
@@ -344,7 +380,7 @@ function initializePublicationsPagination() {
       `<button class="pagination-dot" data-page="${i + 1}" aria-label="Go to page ${i + 1}"></button>`
     ).join('');
 
-    const filtered = activeTopic || terms.length;
+    const filtered = activeTopic || activeVenue || terms.length;
     results.textContent = filtered
       ? `${matching.length} of ${cards.length} publications`
       : '';
@@ -369,14 +405,26 @@ function initializePublicationsPagination() {
     }, 120);
   });
 
-  filters.querySelectorAll('.topic-chip').forEach((chip) => {
+  const syncChips = (attr, value) => {
+    filters.querySelectorAll(`.topic-chip[data-${attr}]`).forEach((c) => {
+      const on = c.dataset[attr] === value;
+      c.classList.toggle('active', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  };
+
+  filters.querySelectorAll('.topic-chip[data-topic]').forEach((chip) => {
     chip.addEventListener('click', () => {
       activeTopic = chip.dataset.topic === activeTopic ? '' : chip.dataset.topic;
-      filters.querySelectorAll('.topic-chip').forEach((c) => {
-        const on = c.dataset.topic === activeTopic;
-        c.classList.toggle('active', on);
-        c.setAttribute('aria-pressed', on ? 'true' : 'false');
-      });
+      syncChips('topic', activeTopic);
+      applyFilters();
+    });
+  });
+
+  filters.querySelectorAll('.topic-chip[data-venue]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      activeVenue = chip.dataset.venue === activeVenue ? '' : chip.dataset.venue;
+      syncChips('venue', activeVenue);
       applyFilters();
     });
   });
