@@ -764,8 +764,13 @@ body.lightbox-open {
 @media (max-width: 575.98px) {
   .filter-group {
     flex-direction: column;
+    align-items: stretch;
     gap: 0.1rem;
     margin-bottom: 0.5rem;
+  }
+
+  .filter-group .topic-chips {
+    max-width: 100%;
   }
 
   .filter-label {
@@ -908,5 +913,87 @@ body.lightbox-open {
 
   #news .news-date {
     flex-basis: auto;
+  }
+}
+
+/* ---------- About: compact bio ---------- */
+/* Photo beside name, title and icons instead of stacked above them */
+#about .col-md-4 {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 1rem;
+  align-content: center;
+  text-align: left !important;
+}
+
+#about .avatar {
+  grid-row: 1 / span 2;
+  align-self: center;
+  width: 112px;
+  height: 112px;
+  border-width: 3px;
+}
+
+#about .profile-info {
+  margin: 0 !important;
+  align-self: end;
+}
+
+#about .profile-name {
+  font-size: 1.3rem;
+  margin-bottom: 0.1rem;
+}
+
+#about .profile-title {
+  font-size: 0.92rem;
+  margin-bottom: 0.05rem;
+}
+
+#about .profile-org {
+  font-size: 0.92rem;
+}
+
+#about .social-icons {
+  align-self: start;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.55rem;
+}
+
+#about .social-icons a {
+  width: 30px;
+  height: 30px;
+  font-size: 0.9rem;
+}
+
+/* Tighter text */
+#about .col-md-8 {
+  align-self: center;
+  font-size: 0.97rem;
+}
+
+#about .col-md-8 p,
+#about .col-md-8 ul {
+  margin-bottom: 0.55rem;
+}
+
+#about .col-md-8 > :last-child {
+  margin-bottom: 0;
+}
+
+#about .col-md-8 ul {
+  padding-left: 1.2rem;
+}
+
+@media (max-width: 767.98px) {
+  #about .col-md-4 {
+    margin-bottom: 1rem !important;
+  }
+
+  #about .avatar {
+    width: 96px;
+    height: 96px;
   }
 }
