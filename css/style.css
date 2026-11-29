@@ -1424,3 +1424,40 @@ section#my-mentors .section-pager {
     right: 0;
   }
 }
+
+/* Slimmer bottom pager */
+.section-pager-bottom {
+  gap: 1rem;
+  margin-top: -0.6rem;
+  padding-top: 0.3rem;
+  line-height: 1.2;
+}
+
+.pager-link {
+  padding: 0.1rem 0.2rem;
+  font-size: 0.78rem;
+  line-height: 1.2;
+}
+
+.pager-link i {
+  font-size: 0.65rem;
+}
+
+.pager-status {
+  font-size: 0.74rem;
+}
+
+/* News rows have no bottom margin, so no pull-up there */
+#news .section-pager-bottom {
+  margin-top: 0.15rem;
+  padding-top: 0.15rem;
+}
+
+/* Less panel padding under the bottom pager */
+.section.is-paged {
+  padding-bottom: 0.7rem !important;
+}
+
+#news .section-pager-bottom {
+  margin-top: 0.3rem;
+}
