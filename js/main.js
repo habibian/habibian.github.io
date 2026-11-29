@@ -416,6 +416,7 @@ function initializeNewsPagination() {
 function initializeDemosPagination() {
   const demosSection = document.querySelector('section#demos');
   if (!demosSection) return;
+  initializeDemoMedia(demosSection);
   
   // Check if pagination already exists
   if (demosSection.querySelector('.demos-pagination')) {
@@ -709,3 +710,98 @@ function initializeTeamSectionPagination(sectionId, prefix) {
   });
 }
 
+
+// Demo thumbnails: click to open the video or photo large in a lightbox
+function initializeDemoMedia(root) {
+  root.querySelectorAll('.demo-thumb[data-lightbox]').forEach((thumb) => {
+    if (thumb.dataset.init) return;
+    thumb.dataset.init = '1';
+    thumb.addEventListener('click', () => openLightbox(thumb));
+  });
+}
+
+function openLightbox(thumb) {
+  const kind = thumb.dataset.lightbox;
+  const label = thumb.getAttribute('aria-label') || 'Media';
+
+  const overlay = document.createElement('div');
+  overlay.className = 'lightbox';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-label', label);
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'lightbox-close';
+  closeBtn.setAttribute('aria-label', 'Close');
+  closeBtn.innerHTML = '<i class="fas fa-xmark"></i>';
+
+  const content = document.createElement('div');
+  content.className = 'lightbox-content';
+
+  let objectUrl = null;
+  if (kind === 'video') {
+    const video = document.createElement('video');
+    video.controls = true;
+    video.autoplay = true;
+    video.playsInline = true;
+    if ('noReferrer' in thumb.dataset) {
+      // X (Twitter) refuses its videos when the request names another site, so fetch without a referrer
+      const loading = document.createElement('div');
+      loading.className = 'lightbox-loading';
+      loading.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Loading video…';
+      content.appendChild(loading);
+      fetch(thumb.dataset.src, { referrerPolicy: 'no-referrer' })
+        .then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+        .then((blob) => {
+          if (!overlay.isConnected) return;
+          objectUrl = URL.createObjectURL(blob);
+          video.src = objectUrl;
+          loading.replaceWith(video);
+        })
+        .catch(() => {
+          loading.innerHTML = thumb.dataset.fallback
+            ? '<a href="' + thumb.dataset.fallback + '" target="_blank" rel="noopener">Watch on X</a>'
+            : 'Video unavailable';
+        });
+    } else {
+      video.src = thumb.dataset.src;
+      content.appendChild(video);
+    }
+  } else if (kind === 'youtube') {
+    const iframe = document.createElement('iframe');
+    iframe.className = 'lightbox-frame';
+    iframe.src = 'https://www.youtube-nocookie.com/embed/' + thumb.dataset.id + '?autoplay=1&rel=0';
+    iframe.title = label;
+    iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    iframe.allowFullscreen = true;
+    content.appendChild(iframe);
+  } else if (kind === 'image') {
+    const img = document.createElement('img');
+    img.src = thumb.dataset.src;
+    img.alt = label.replace(/^View photo: /, '');
+    content.appendChild(img);
+  }
+
+  overlay.appendChild(closeBtn);
+  overlay.appendChild(content);
+  document.body.appendChild(overlay);
+  document.body.classList.add('lightbox-open');
+  requestAnimationFrame(() => overlay.classList.add('open'));
+  closeBtn.focus();
+
+  const close = () => {
+    document.removeEventListener('keydown', onKey);
+    overlay.classList.remove('open');
+    document.body.classList.remove('lightbox-open');
+    const v = overlay.querySelector('video');
+    if (v) v.pause();
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    setTimeout(() => overlay.remove(), 200);
+    thumb.focus();
+  };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  closeBtn.addEventListener('click', close);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay || e.target === content) close(); });
+}
