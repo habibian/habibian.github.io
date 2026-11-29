@@ -643,7 +643,7 @@ body.lightbox-open {
   letter-spacing: 0.03em;
 }
 
-/* Main conferences and journals: solid, the strongest signal */
+/* Peer-reviewed venues (conferences, journals, workshops) */
 .venue-major {
   background: var(--primary-color);
   color: #fff;
@@ -652,20 +652,6 @@ body.lightbox-open {
 
 .venue-major strong {
   font-size: 0.92rem;
-}
-
-/* Other peer-reviewed venues */
-.venue-other {
-  background: #fff;
-  color: var(--secondary-color);
-  border-color: var(--primary-color);
-}
-
-/* Workshops */
-.venue-workshop {
-  background: #e8f1fb;
-  color: var(--secondary-color);
-  border-color: #c5dcf3;
 }
 
 /* Preprints and not-yet-public work: quiet */

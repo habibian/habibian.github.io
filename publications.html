@@ -48,9 +48,7 @@
 
         <!--
           Venue badge classes (put above the title):
-            venue-major     main conferences/journals: CVPR, ICCV, ECCV, NeurIPS, ICLR, ICML, T-PAMI, ACM MM
-            venue-other     other conferences/journals: BMVC, WACV, ICMR, CVIU
-            venue-workshop  workshops
+            venue-major     all peer-reviewed venues, incl. workshops (write workshops as CVPRW, ICCVW, ...)
             venue-preprint  arXiv preprints
             venue-upcoming  not yet public
           Topics: add data-topics="..." to the card's outer div, space-separated, from:
@@ -485,7 +483,7 @@
           <article class="card news-card">
             <div class="card-body">
               <div class="venue-row">
-                <span class="venue venue-workshop"><strong>ICCV</strong> Workshop 2025</span>
+                <span class="venue venue-major"><strong>ICCVW</strong> 2025</span>
                 <span class="venue-award"><i class="fas fa-trophy"></i> Challenge Winner</span>
               </div>
               <h3 class="card-title">Hybrid Gaussian Splatting for Novel Urban View Synthesis</h3>
@@ -523,7 +521,7 @@
           <article class="card news-card">
             <div class="card-body">
               <div class="venue-row">
-                <span class="venue venue-workshop"><strong>CVPR</strong> Workshop 2025</span>
+                <span class="venue venue-major"><strong>CVPRW</strong> 2025</span>
               </div>
               <h3 class="card-title">ADAPTOR: Adaptive Token Reduction for Video Diffusion Transformers</h3>
               <p class="text-muted small mb-2">Elia Peruzzo, Adil Karjauv, Nicu Sebe, Amir Ghodrati, <em><u>Amir Habibian</u></em></p>
@@ -540,7 +538,7 @@
           <article class="card news-card">
             <div class="card-body">
               <div class="venue-row">
-                <span class="venue venue-workshop"><strong>CVPR</strong> Workshop 2025</span>
+                <span class="venue venue-major"><strong>CVPRW</strong> 2025</span>
               </div>
               <h3 class="card-title">Generative Location Modeling for Spatially Aware Object Insertion</h3>
               <p class="text-muted small mb-2">Jooyeol Yun, Davide Abati, Mohamed Omran, Jaegul Choo, <em><u>Amir Habibian</u></em>, Auke Wiggers</p>
@@ -666,7 +664,7 @@
           <article class="card news-card">
             <div class="card-body">
               <div class="venue-row">
-                <span class="venue venue-other"><strong>WACV</strong> 2023</span>
+                <span class="venue venue-major"><strong>WACV</strong> 2023</span>
               </div>
               <h3 class="card-title">VaLID: Variable-Length Input Diffusion for Novel View Synthesis</h3>
               <p class="text-muted small mb-2">Shijie Li, Farhad G. Zanjani, Haitam Ben Yahia, Yuki M. Asano, Juergen Gall, <em><u>Amir Habibian</u></em></p>
@@ -753,7 +751,7 @@
           <article class="card news-card">
             <div class="card-body">
               <div class="venue-row">
-                <span class="venue venue-workshop"><strong>CVPR</strong> Workshop 2022</span>
+                <span class="venue venue-major"><strong>CVPRW</strong> 2022</span>
               </div>
               <h3 class="card-title">Simple and Efficient Architectures for Semantic Segmentation</h3>
               <p class="text-muted small mb-2">Dushyant Mehta, Andrii Skliar, Haitam Ben Yahia, Shubhankar Borse, Fatih Porikli, <em><u>Amir Habibian</u></em>, Tijmen Blankevoort</p>
@@ -771,7 +769,7 @@
           <article class="card news-card">
             <div class="card-body">
               <div class="venue-row">
-                <span class="venue venue-other"><strong>BMVC</strong> 2022</span>
+                <span class="venue venue-major"><strong>BMVC</strong> 2022</span>
               </div>
               <h3 class="card-title">Region-of-Interest based Neural Video Compression</h3>
               <p class="text-muted small mb-2">Yura Perugachi-Diaz, Guillaume Sautiere, Davide Abati, Yang Yang, <em><u>Amir Habibian</u></em>, Taco S. Cohen</p>
@@ -826,7 +824,7 @@
           <article class="card news-card">
             <div class="card-body">
               <div class="venue-row">
-                <span class="venue venue-other"><strong>BMVC</strong> 2021</span>
+                <span class="venue venue-major"><strong>BMVC</strong> 2021</span>
               </div>
               <h3 class="card-title">Conditional Model Selection for Efficient Video Understanding</h3>
               <p class="text-muted small mb-2">Mihir Jain, Haitam Ben Yahia, Amir Ghodrati, Fatih Porikli, <em><u>Amir Habibian</u></em></p>
@@ -843,7 +841,7 @@
           <article class="card news-card">
             <div class="card-body">
               <div class="venue-row">
-                <span class="venue venue-other"><strong>BMVC</strong> 2021</span>
+                <span class="venue venue-major"><strong>BMVC</strong> 2021</span>
               </div>
               <h3 class="card-title">Efficient Video Super Resolution by Gated Local Self Attention</h3>
               <p class="text-muted small mb-2">Davide Abati, Amir Ghodrati, <em><u>Amir Habibian</u></em></p>
@@ -860,7 +858,7 @@
           <article class="card news-card">
             <div class="card-body">
               <div class="venue-row">
-                <span class="venue venue-workshop"><strong>NeurIPS</strong> Workshop 2021</span>
+                <span class="venue venue-major"><strong>NeurIPSW</strong> 2021</span>
               </div>
               <h3 class="card-title">Spatio-Temporal Gated Transformers for Efficient Video Processing</h3>
               <p class="text-muted small mb-2">Yawei Li, Babak Ehteshami Bejnordi, Bert Moons, Tijmen Blankevoort, <em><u>Amir Habibian</u></em>, Radu Timofte, Luc V Gool</p>
@@ -896,7 +894,7 @@
           <article class="card news-card">
             <div class="card-body">
               <div class="venue-row">
-                <span class="venue venue-workshop"><strong>CVPR</strong> Workshop 2020</span>
+                <span class="venue venue-major"><strong>CVPRW</strong> 2020</span>
               </div>
               <h3 class="card-title">Adversarial Distortion for Learned Video Compression</h3>
               <p class="text-muted small mb-2">Vijay Veerabadran, Reza Pourreza, <em><u>Amir Habibian</u></em>, Taco S. Cohen</p>
@@ -931,7 +929,7 @@
           <article class="card news-card">
             <div class="card-body">
               <div class="venue-row">
-                <span class="venue venue-workshop"><strong>ICCV</strong> Workshop 2019</span>
+                <span class="venue venue-major"><strong>ICCVW</strong> 2019</span>
               </div>
               <h3 class="card-title">Recognizing Compressed Videos: Challenges and Promises</h3>
               <p class="text-muted small mb-2">Reza Pourreza, Amir Ghodrati, <em><u>Amir Habibian</u></em></p>
@@ -968,7 +966,7 @@
           <article class="card news-card">
             <div class="card-body">
               <div class="venue-row">
-                <span class="venue venue-other"><strong>ICMR</strong> 2015</span>
+                <span class="venue venue-major"><strong>ICMR</strong> 2015</span>
               </div>
               <h3 class="card-title">Discovering Semantic Vocabularies for Cross-Media Retrieval</h3>
               <p class="text-muted small mb-2"><em><u>Amir Habibian</u></em>, Thomas Mensink, Cees G. M. Snoek</p>
@@ -1004,7 +1002,7 @@
           <article class="card news-card">
             <div class="card-body">
               <div class="venue-row">
-                <span class="venue venue-other"><strong>CVIU</strong> 2014</span>
+                <span class="venue venue-major"><strong>CVIU</strong> 2014</span>
               </div>
               <h3 class="card-title">Recommendations for recognizing video events by concept vocabularies</h3>
               <p class="text-muted small mb-2"><em><u>Amir Habibian</u></em>, Cees G. M. Snoek</p>
@@ -1021,7 +1019,7 @@
           <article class="card news-card">
             <div class="card-body">
               <div class="venue-row">
-                <span class="venue venue-other"><strong>ICMR</strong> 2014</span>
+                <span class="venue venue-major"><strong>ICMR</strong> 2014</span>
               </div>
               <h3 class="card-title">Composite Concept Discovery for Zero-shot Video Event Detection</h3>
               <p class="text-muted small mb-2"><em><u>Amir Habibian</u></em>, Thomas Mensink, Cees G. M. Snoek</p>
@@ -1039,7 +1037,7 @@
           <article class="card news-card">
             <div class="card-body">
               <div class="venue-row">
-                <span class="venue venue-other"><strong>ICMR</strong> 2013</span>
+                <span class="venue venue-major"><strong>ICMR</strong> 2013</span>
               </div>
               <h3 class="card-title">Recommendations for Video Event Recognition using Concept Vocabularies</h3>
               <p class="text-muted small mb-2"><em><u>Amir Habibian</u></em>, Koen E. A. van de Sande, Cees G. M. Snoek</p>
