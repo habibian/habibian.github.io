@@ -700,3 +700,114 @@ body.lightbox-open {
 .venue-award i {
   color: #d4a017;
 }
+
+/* ---------- Publication search and topic filters ---------- */
+.publication-filters {
+  margin: 1rem 0 1.25rem;
+}
+
+.publication-search {
+  position: relative;
+  max-width: 520px;
+  margin-bottom: 0.75rem;
+}
+
+.publication-search i {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #8a96a3;
+  pointer-events: none;
+}
+
+.publication-search input {
+  padding: 0.5rem 0.9rem 0.5rem 2.3rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: #fff;
+  font-size: 0.95rem;
+}
+
+.publication-search input:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.15);
+}
+
+.topic-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.topic-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: #fff;
+  color: var(--text-color);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.topic-chip:hover {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+.topic-chip.active {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: #fff;
+}
+
+.topic-count {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.topic-chip.active .topic-count {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.publication-results {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+  color: #6c757d;
+}
+
+.publication-results:empty {
+  display: none;
+}
+
+.publication-empty {
+  text-align: center;
+  color: #6c757d;
+  padding: 2rem 0;
+}
+
+@media (max-width: 575.98px) {
+  .topic-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+    margin-right: -1rem;
+    scrollbar-width: none;
+  }
+
+  .topic-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .topic-chip {
+    flex-shrink: 0;
+  }
+}

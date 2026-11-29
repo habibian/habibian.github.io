@@ -214,37 +214,67 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-// Publications pagination functionality
+// Publications: search, topic filters and pagination
+const PUBLICATION_TOPICS = [
+  ['effgen', 'Efficient generative models'],
+  ['effvlm', 'Efficient VLMs & VLAs'],
+  ['effvideo', 'Efficient video architectures'],
+  ['gen', 'Video generation & control'],
+  ['driving', 'Driving & simulation'],
+  ['3d', '3D & view synthesis'],
+  ['compression', 'Video compression'],
+  ['understanding', 'Video understanding']
+];
+
 function initializePublicationsPagination() {
   const publicationsSection = document.querySelector('section#publications');
   if (!publicationsSection) return;
-  
+
   // Check if pagination already exists
   if (publicationsSection.querySelector('.publications-pagination')) {
     return;
   }
-  
+
   const row = publicationsSection.querySelector('.row');
   if (!row) return;
-  
-  // Get all publication cards (divs with col-md-6 that contain cards)
+
   const cards = Array.from(row.querySelectorAll('.col-md-6'));
-  
   if (cards.length === 0) return;
-  
+
   const cardsPerPage = 8;
-  const totalPages = Math.ceil(cards.length / cardsPerPage);
   let currentPage = 1;
-  
-  // Add data attribute to each card for pagination
-  cards.forEach((card, index) => {
-    card.setAttribute('data-page', Math.floor(index / cardsPerPage) + 1);
-    if (index >= cardsPerPage) {
-      card.style.display = 'none';
-    }
+  let matching = cards;
+  let activeTopic = '';
+  let query = '';
+
+  const normalize = (text) => text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const searchText = new Map(cards.map((card) => [card, normalize(card.textContent.replace(/\s+/g, ' '))]));
+
+  const topicCounts = {};
+  cards.forEach((card) => {
+    (card.dataset.topics || '').split(/\s+/).filter(Boolean).forEach((t) => {
+      topicCounts[t] = (topicCounts[t] || 0) + 1;
+    });
   });
-  
-  // Create pagination controls
+
+  // Search box and topic chips
+  const filters = document.createElement('div');
+  filters.className = 'publication-filters';
+  filters.innerHTML = `
+    <div class="publication-search">
+      <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+      <input type="search" class="form-control" placeholder="Search title, author or venue" aria-label="Search publications">
+    </div>
+    <div class="topic-chips" role="group" aria-label="Filter by topic">
+      <button type="button" class="topic-chip active" data-topic="" aria-pressed="true">All <span class="topic-count">${cards.length}</span></button>
+      ${PUBLICATION_TOPICS.filter(([key]) => topicCounts[key]).map(([key, label]) =>
+        `<button type="button" class="topic-chip" data-topic="${key}" aria-pressed="false">${label} <span class="topic-count">${topicCounts[key]}</span></button>`
+      ).join('')}
+    </div>
+    <div class="publication-results" aria-live="polite"></div>
+  `;
+
+  // Pagination controls
   const paginationContainer = document.createElement('div');
   paginationContainer.className = 'publications-pagination';
   paginationContainer.innerHTML = `
@@ -253,64 +283,105 @@ function initializePublicationsPagination() {
         <i class="fas fa-chevron-left"></i> Previous
       </button>
       <span class="pagination-info">
-        Page <span id="current-page">1</span> of <span id="total-pages">${totalPages}</span>
+        Page <span id="current-page">1</span> of <span id="total-pages">1</span>
       </span>
-      <button class="btn btn-outline-primary pagination-btn" id="next-btn" ${totalPages === 1 ? 'disabled' : ''}>
+      <button class="btn btn-outline-primary pagination-btn" id="next-btn">
         Next <i class="fas fa-chevron-right"></i>
       </button>
     </div>
-    <div class="pagination-dots d-flex justify-content-center gap-2 mb-4">
-      ${Array.from({ length: totalPages }, (_, i) => 
-        `<button class="pagination-dot ${i === 0 ? 'active' : ''}" data-page="${i + 1}" aria-label="Go to page ${i + 1}"></button>`
-      ).join('')}
-    </div>
+    <div class="pagination-dots d-flex justify-content-center gap-2 mb-4"></div>
   `;
-  
-  // Insert pagination before the row (at the top)
+
+  const emptyState = document.createElement('p');
+  emptyState.className = 'publication-empty';
+  emptyState.textContent = 'No publications match your search.';
+  emptyState.hidden = true;
+
+  row.parentNode.insertBefore(filters, row);
   row.parentNode.insertBefore(paginationContainer, row);
-  
-  // Function to show a specific page
-  function showPage(page) {
-    if (page < 1 || page > totalPages) return;
-    
+  row.parentNode.insertBefore(emptyState, row.nextSibling);
+
+  const input = filters.querySelector('input');
+  const results = filters.querySelector('.publication-results');
+  const dots = paginationContainer.querySelector('.pagination-dots');
+  const totalPages = () => Math.max(1, Math.ceil(matching.length / cardsPerPage));
+
+  function showPage(page, scroll) {
+    const total = totalPages();
+    if (page < 1 || page > total) return;
     currentPage = page;
-    
-    // Show/hide cards
-    cards.forEach(card => {
-      const cardPage = parseInt(card.getAttribute('data-page'));
-      card.style.display = cardPage === page ? '' : 'none';
+
+    const visible = new Set(matching.slice((page - 1) * cardsPerPage, page * cardsPerPage));
+    cards.forEach((card) => {
+      card.style.display = visible.has(card) ? '' : 'none';
     });
-    
-    // Update pagination controls
+
+    paginationContainer.hidden = matching.length <= cardsPerPage;
     document.getElementById('current-page').textContent = page;
+    document.getElementById('total-pages').textContent = total;
     document.getElementById('prev-btn').disabled = page === 1;
-    document.getElementById('next-btn').disabled = page === totalPages;
-    
-    // Update dots
-    paginationContainer.querySelectorAll('.pagination-dot').forEach((dot, index) => {
+    document.getElementById('next-btn').disabled = page === total;
+    dots.querySelectorAll('.pagination-dot').forEach((dot, index) => {
       dot.classList.toggle('active', index + 1 === page);
     });
-    
-    // Scroll to top of publications section
-    publicationsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    if (scroll) {
+      publicationsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
-  
+
+  function applyFilters() {
+    const terms = normalize(query).split(/\s+/).filter(Boolean);
+    matching = cards.filter((card) => {
+      const topics = (card.dataset.topics || '').split(/\s+/);
+      if (activeTopic && !topics.includes(activeTopic)) return false;
+      const text = searchText.get(card);
+      return terms.every((term) => text.includes(term));
+    });
+
+    const total = totalPages();
+    dots.innerHTML = Array.from({ length: total }, (_, i) =>
+      `<button class="pagination-dot" data-page="${i + 1}" aria-label="Go to page ${i + 1}"></button>`
+    ).join('');
+
+    const filtered = activeTopic || terms.length;
+    results.textContent = filtered
+      ? `${matching.length} of ${cards.length} publications`
+      : '';
+    emptyState.hidden = matching.length > 0;
+    showPage(1, false);
+  }
+
   // Event listeners
-  document.getElementById('prev-btn').addEventListener('click', () => {
-    showPage(currentPage - 1);
+  document.getElementById('prev-btn').addEventListener('click', () => showPage(currentPage - 1, true));
+  document.getElementById('next-btn').addEventListener('click', () => showPage(currentPage + 1, true));
+  dots.addEventListener('click', (e) => {
+    const dot = e.target.closest('.pagination-dot');
+    if (dot) showPage(parseInt(dot.dataset.page, 10), true);
   });
-  
-  document.getElementById('next-btn').addEventListener('click', () => {
-    showPage(currentPage + 1);
+
+  let debounce;
+  input.addEventListener('input', () => {
+    clearTimeout(debounce);
+    debounce = setTimeout(() => {
+      query = input.value;
+      applyFilters();
+    }, 120);
   });
-  
-  // Dot navigation
-  paginationContainer.querySelectorAll('.pagination-dot').forEach(dot => {
-    dot.addEventListener('click', () => {
-      const page = parseInt(dot.getAttribute('data-page'));
-      showPage(page);
+
+  filters.querySelectorAll('.topic-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      activeTopic = chip.dataset.topic === activeTopic ? '' : chip.dataset.topic;
+      filters.querySelectorAll('.topic-chip').forEach((c) => {
+        const on = c.dataset.topic === activeTopic;
+        c.classList.toggle('active', on);
+        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      applyFilters();
     });
   });
+
+  applyFilters();
 }
 
 // News pagination functionality
