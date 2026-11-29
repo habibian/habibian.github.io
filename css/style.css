@@ -789,3 +789,124 @@ body.lightbox-open {
     white-space: nowrap;
   }
 }
+
+/* ---------- News: compact list ---------- */
+#news .row {
+  display: block;
+  margin: 0;
+}
+
+#news .row > .col-md-6 {
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  margin: 0 !important;
+}
+
+#news .news-card {
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid var(--border-color);
+  border-radius: 0;
+  background: transparent;
+  height: auto;
+}
+
+#news .news-card:hover {
+  box-shadow: none;
+  transform: none;
+}
+
+#news .news-card .card-body {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.45rem 0;
+}
+
+#news .news-date {
+  order: -1;
+  flex: 0 0 6.5rem;
+  font-size: 0.8rem;
+  color: #9aa5b1;
+  white-space: nowrap;
+}
+
+#news .news-card .card-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.4rem;
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--text-color);
+}
+
+#news .news-card .card-text br {
+  display: none;
+}
+
+#news .news-card .card-text .btn {
+  margin-left: 0;
+}
+
+/* Slim pager for news, on the same line as the heading */
+#news,
+#news-content {
+  position: relative;
+}
+
+#news .news-pagination {
+  position: absolute;
+  top: 0.6rem;
+  right: 0;
+  margin: 0;
+}
+
+#news .news-pagination .pagination-controls {
+  justify-content: flex-end !important;
+  gap: 0.5rem !important;
+  margin-bottom: 0.25rem !important;
+}
+
+#news .news-pagination .pagination-btn {
+  min-width: 0;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.78rem;
+}
+
+#news .news-pagination .pagination-info {
+  min-width: 0;
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: #9aa5b1;
+}
+
+#news .news-pagination .pagination-dots {
+  display: none !important;
+}
+
+@media (max-width: 575.98px) {
+  /* Arrows only, so the pager fits next to the heading */
+  #news .news-pagination .pagination-btn {
+    font-size: 0;
+    padding: 0.15rem 0.55rem;
+  }
+
+  #news .news-pagination .pagination-btn i {
+    font-size: 0.8rem;
+  }
+
+  #news .news-pagination .pagination-info {
+    display: none;
+  }
+
+  #news .news-card .card-body {
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  #news .news-date {
+    flex-basis: auto;
+  }
+}
