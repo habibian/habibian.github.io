@@ -271,11 +271,12 @@ function initializePublicationsPagination() {
     if (card.dataset.venue) venueCounts[card.dataset.venue] = (venueCounts[card.dataset.venue] || 0) + 1;
   });
   // Other venues get no link of their own; they show under All
-  // Venues with the most papers first; ties keep this order
-  const venueOrder = ['Upcoming', 'arXiv', ...topVenues];
-  const venues = venueOrder
+  // Published venues with the most papers first (ties keep topVenues order),
+  // then arXiv and Upcoming at the end, right before All
+  const venues = topVenues
     .filter((v) => venueCounts[v])
-    .sort((a, b) => (venueCounts[b] - venueCounts[a]) || (venueOrder.indexOf(a) - venueOrder.indexOf(b)));
+    .sort((a, b) => (venueCounts[b] - venueCounts[a]) || (topVenues.indexOf(a) - topVenues.indexOf(b)))
+    .concat(['arXiv', 'Upcoming'].filter((v) => venueCounts[v]));
 
   const topicCounts = {};
   cards.forEach((card) => {
