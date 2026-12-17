@@ -237,6 +237,12 @@ function initializePublicationsPagination() {
   const row = publicationsSection.querySelector('.row');
   if (!row) return;
 
+  // Upcoming papers always come first; everything else keeps its order
+  Array.from(row.querySelectorAll('.col-md-6'))
+    .filter((card) => card.querySelector('.venue-upcoming'))
+    .reverse()
+    .forEach((card) => row.prepend(card));
+
   const cards = Array.from(row.querySelectorAll('.col-md-6'));
   if (cards.length === 0) return;
 
@@ -265,8 +271,11 @@ function initializePublicationsPagination() {
     if (card.dataset.venue) venueCounts[card.dataset.venue] = (venueCounts[card.dataset.venue] || 0) + 1;
   });
   // Other venues get no link of their own; they show under All
+  // Venues with the most papers first; ties keep this order
   const venueOrder = ['Upcoming', 'arXiv', ...topVenues];
-  const venues = venueOrder.filter((v) => venueCounts[v]);
+  const venues = venueOrder
+    .filter((v) => venueCounts[v])
+    .sort((a, b) => (venueCounts[b] - venueCounts[a]) || (venueOrder.indexOf(a) - venueOrder.indexOf(b)));
 
   const topicCounts = {};
   cards.forEach((card) => {
